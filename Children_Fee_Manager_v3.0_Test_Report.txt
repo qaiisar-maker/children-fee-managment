@@ -1,0 +1,130 @@
+CHILDREN FEE MANAGER v3.0 — TEST REPORT
+=======================================
+Tareekh: 12-12-2026      Malik: Qaisar — FGI, Ali Pur Chattha
+Version: v3.0            Service Worker CACHE: 'children-fee-v3.0'  (pehle 'children-fee-v2')
+
+TEST KA TAREEQA
+  Playwright + headless Chrome, viewport 400x860, timezone Asia/Karachi, local server.
+  Asal backup nahi mila tha, is liye v2 jaisa data khud banaya (3 bachay, 8 entries) jis mein
+  ghalat tareekhein bhi thin: "1/11/26", "01/11/2026", "kal", aur ek entry jo baad mein darj
+  hui lekin tareekh pehle ki thi (A4). Purana v2 backup file import bhi test kiya.
+  NATIJA: 69 / 69 PASS — koi JS error nahi.
+
+KYA BADLA (A + B + Paid/Baqi)
+  A1 Import ab REPLACE karta hai (jorta nahi): file naam + counts (file / abhi app) dikha kar
+     confirm; import se pehle abhi wala data "Wapsi" mein; ghalat file se kuch nahi badalta;
+     sab data ek hi key mein ek dafa likha jata hai. Purana v2 backup bhi import hota hai.
+  A2 Edit mode ka naranji nishan + "Edit Cancel"; Entry page chhora to edit khud khatam;
+     button "UPDATE ENTRY" — nayi entry purani ko overwrite nahi kar sakti.
+  A3 "Kis mahine ki fee" (calendar) + Tareekh (calendar, YYYY-MM-DD). Purani DD/MM/YY entries
+     khud migrate (saal 20YY). Jo samajh na aaye (jaise "kal") woh mehfooz, Home par
+     "tareekh theek karein" alert. Sab list mahine/tareekh se sort.
+  A4 Pichli reference = chune gaye mahine se pehle wala sab se naya MAHINA (darj karne ki
+     tarteeb se nahi).
+  A5 PIN change: pehle PURANA PIN; secret jawab POORA (bare/chhote harf aur faltu space
+     maaf). Recovery ke baad app khud khulti hai (pehle khali screen aati thi).
+  A6 Bacha delete: record hon to "School chhor diya" (list se hata, record rahe) ya
+     naam likh kar poora delete; delete se pehle "Wapsi" copy.
+  B7 FEE DI / BAQI khata (neeche).
+  B8 100% offline: lib/ (jspdf, autotable, pdf.js 3.11.174 legacy), fonts/ (Poppins). Koi CDN nahi.
+  B9 Asal PDF (pehle preview + zoom, phir Download / Share) + HD Image (PDF page -> PNG 1440px).
+     Report phone par card list. 3 report: Mahina (sab bachay) / Bacha (saal ya sab) / Saal.
+     Har report mein qism-war total + Di gayi + Baqi.
+  B10 sw.js: page network-first (naya version foran), baqi cache-first. lang="en"
+      translate="no" + notranslate meta.
+  B11 Same bacha + same mahina: alert ("2nd dafa"), pehli entry kholne ka option; list mein
+      "1st/2nd dafa" nishan.
+  B12 Fee qismein: 4 asal + apni (Exam, Books...), naam badlein, band/chalu.
+  B13 Toast theek; backup yaad dahani (7 din); naam Fee_FGI_Backup_dd-mm-yyyy.json (local
+      tareekh); Fee_FGI_Report_<report>_dd-mm-yyyy.pdf/png; naam HTML-escape.
+
+PAID / BAQI — HISAAB KE QAIDE
+  - Hisaab "derived": har dafa entries + payments se banta hai (Invoice app jaisa).
+  - Payment par mahina chuna ho to pehle us mahine par; warna sab se purana baqi pehle.
+  - Adhi di -> baqi agle mahine khud jurta hai ("pichla baqi" + "kul wajib" dikhta hai).
+  - Zyada di -> Advance; agli nayi fee mein khud lagta hai.
+  - Entry delete karne se payment NAHI mitti (purane baqi par lagti / Advance).
+  - Entry banate waqt "Fee abhi di bhi gayi? Cash/Online" option.
+  - Home: is mahine ki fee / di / baqi / kul baqi; "December ki fee abhi nahi di: ...",
+    "entry abhi nahi bani: ...", pichle mahinon ka baqi, Advance.
+  - Nayi Khata tab: har bache ka baqi, mahine war status, payments (edit/delete).
+
+PURANA DATA
+  - Purane keys cfm_students / cfm_entries BILKUL nahi chhede (test se tasdeeq). Naya data
+    'cfm3_db' mein; v2 ki asal copy 'cfm3_v2_original' bhi.
+  - Pehli dafa kholne par sawaal: kin mahinon ki fee di ja chuki thi (pichle mahine pehle
+    se tick). Unki payment entry ki tareekh par Cash darj hoti hai. Baad mein bhi badal sakte hain.
+  - Migration se pehle aur baad kul raqam same: Rs 31,300 = Rs 31,300.
+
+TESTS
+  [PASS] translate band
+  [PASS] koi CDN nahi
+  [PASS] Migration: 8 entries, 3 bachay
+  [PASS] Migration: total same  (31300)
+  [PASS] A3 "1/11/26" -> 2026-11-01
+  [PASS] A3 "01/11/2026" -> 2026-11-01
+  [PASS] A3 "kal" -> needsFix (data mehfooz)
+  [PASS] Purane v2 keys bilkul wese hi
+  [PASS] v2 original copy
+  [PASS] Migration paid sawaal aaya
+  [PASS] Oct ki 3 entries Di gayi mark  ([6500, 5000, 100])
+  [PASS] Home: Dec alert Hamza
+  [PASS] Home: entry nahi bani Ali/Fatima
+  [PASS] Home: tareekh theek karein alert
+  [PASS] Home: backup yaad dahani
+  [PASS] Edit banner on
+  [PASS] needsFix theek
+  [PASS] A4 reference = Nov 2026  (⏮ NOV 2026 KI FEE)
+  [PASS] A4 auto-fill 6700
+  [PASS] Pichla baqi dikhta hai (Nov 6700)
+  [PASS] Ali Dec entry save
+  [PASS] B11 dobara entry alert
+  [PASS] B11 cancel = save nahi
+  [PASS] A2 edit nishan
+  [PASS] A2 page badla -> edit khatam
+  [PASS] A2 nayi entry ne purani overwrite nahi ki
+  [PASS] Payment default = kul baqi 13400  (13400)
+  [PASS] Hint baqi rahega
+  [PASS] Waterfall: Nov clear, Dec baqi 3400  ({'rem': 3400, 'adv': 0, 'nov': 0, 'dec': 3400})
+  [PASS] Mahina chuna -> raqam us mahine ka baqi
+  [PASS] Chune mahine par lagi, Nov baqi  ({'nov': 4500, 'dec': 0})
+  [PASS] Advance hint
+  [PASS] Advance 1500  ({'rem': 0, 'adv': 1500})
+  [PASS] Advance notice entry form
+  [PASS] Advance agli fee mein laga  ({'rem': 2500, 'adv': 0})
+  [PASS] "Abhi di gayi" -> payment bani
+  [PASS] Khata Ali baqi 3,400
+  [PASS] Entry detail: di gayi + baqi
+  [PASS] Exam Fee input
+  [PASS] Exam fee entry
+  [PASS] Report: Exam Fee column
+  [PASS] PDF preview canvases
+  [PASS] PDF naam  (Fee_FGI_Report_Mahina_Jan-2027_12-12-2026.pdf)
+  [PASS] HD image naam .png  (Fee_FGI_Report_Mahina_Jan-2027_12-12-2026.png)
+  [PASS] Bacha report payments
+  [PASS] Backup naam Fee_FGI_Backup_12-12-2026.json  (Fee_FGI_Backup_12-12-2026.json)
+  [PASS] lastBackup set
+  [PASS] Import confirm 1 (counts dikhaye)
+  [PASS] Import confirm 2 (counts dikhaye)
+  [PASS] A1 do dafa import = double nahi  ([3, 13, 7])
+  [PASS] A1 stuId sahi bache par
+  [PASS] Ghalat file -> data nahi mita
+  [PASS] v2 backup import + paid sawaal
+  [PASS] Wapsi: Import se pehle ka data wapas
+  [PASS] A6 naam likhe baghair delete nahi
+  [PASS] A6 chhor diya: record rahe
+  [PASS] Chhor gaya dropdown se gayab
+  [PASS] HTML escape naam
+  [PASS] PIN change: pehle purana PIN
+  [PASS] Ghalat purana PIN rad
+  [PASS] Phir naya PIN
+  [PASS] Naya PIN save
+  [PASS] A5 ek harf kaafi nahi
+  [PASS] Poora jawab -> naya PIN
+  [PASS] Recovery ke baad app khuli
+  [PASS] Reload ke baad data same
+  [PASS] SW registered
+  [PASS] Toast mein kacha &#x text nahi
+  [PASS] Koi JS error nahi
+
+PDF dekhe (pdftoppm): Mahina, Bacha (payments table ke saath), Saal — header, total, page no theek.

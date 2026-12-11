@@ -1,7 +1,7 @@
 {
   "name": "Children Fee Manager",
   "short_name": "Fee Manager",
-  "description": "School, Van, Tuition & Paper Fund Tracker",
+  "description": "School, Van, Tuition fee \u2014 Di / Baqi khata, reports (FGI) v3.0",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0D47A1",
@@ -20,5 +20,6 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "lang": "en"
 }
