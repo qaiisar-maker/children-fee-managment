@@ -1,7 +1,7 @@
-// Children Fee Manager — Service Worker v3.0
+// Children Fee Manager — Service Worker v3.1
 // Page (index.html) NETWORK-FIRST: naya version foran aata hai; offline ho to cache.
 // Baqi files (lib, fonts, icons) CACHE-FIRST.
-const CACHE = 'children-fee-v3.0';
+const CACHE = 'children-fee-v3.1';
 const ASSETS = [
   './', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
   './lib/jspdf.umd.min.js', './lib/jspdf.plugin.autotable.min.js', './lib/pdf.min.js', './lib/pdf.worker.min.js',

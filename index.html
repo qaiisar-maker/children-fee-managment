@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Children Fee Manager v3.0</title>
+<title>Children Fee Manager v3.1</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0D47A1">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -234,7 +234,7 @@ button,input,select,textarea{font-family:'Poppins',sans-serif}
   <div class="top-nav">
     <div class="nav-brand">
       <span style="font-size:24px;">🎒</span>
-      <div><div class="nav-title">Fee Manager v3.0</div><div class="nav-sub">Children School Fees — FGI</div></div>
+      <div><div class="nav-title">Fee Manager v3.1</div><div class="nav-sub">Children School Fees — FGI</div></div>
     </div>
     <div class="nav-actions">
       <button class="nav-btn" onclick="showPg('settings')" title="Settings">⚙️</button>
@@ -391,7 +391,7 @@ button,input,select,textarea{font-family:'Poppins',sans-serif}
       </div>
       <div class="card">
         <div class="card-title">ℹ️ Info</div>
-        <div style="font-size:12px;color:var(--text2);line-height:1.9;"><b>Children Fee Manager v3.0</b><br>✅ Fee Di / Baqi khata (adhi di to baqi agle mahine)<br>✅ PDF preview + HD Image — 100% Offline<br>✅ PIN Lock + Secret Question<br>✅ Backup / Import (wapsi ke saath)<br>FGI — Ali Pur Chattha</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.9;"><b>Children Fee Manager v3.1</b><br>✅ Fee Di / Baqi khata (adhi di to baqi agle mahine)<br>✅ PDF preview + HD Image (mobile design, preview ke saath) — 100% Offline<br>✅ PIN Lock + Secret Question<br>✅ Backup / Import (wapsi ke saath)<br>FGI — Ali Pur Chattha</div>
       </div>
     </div>
   </div>
@@ -450,7 +450,7 @@ button,input,select,textarea{font-family:'Poppins',sans-serif}
 <script src="lib/pdf.min.js"></script>
 <script>
 'use strict';
-const APP_VER='3.0';
+const APP_VER='3.1';
 // ============================================================
 //  HELPERS
 // ============================================================
@@ -1052,7 +1052,7 @@ function buildReport(){
   const sumRows=rows=>{ const t={fees:{},total:0,paid:0,rem:0}; rows.forEach(r=>{ Object.keys(r.fees).forEach(k=>t.fees[k]=(t.fees[k]||0)+r.fees[k]); t.total+=r.total; t.paid+=r.paid; t.rem+=r.rem; }); return t; };
   if(RT==='month'){
     const m=$('rfMonth').value; const ens=DB.entries.filter(e=>e.month===m).sort((a,b)=>stuName(a.stuId).localeCompare(stuName(b.stuId))||a.id-b.id);
-    R.sub=mLblF(m)+' — sab bachay'; R.heads=usedHeads(ens); R.file='Mahina_'+safeName(mLbl(m));
+    R.sub=mLblF(m)+' — sab bachay'; R.badge=mLbl(m); R.i1=mLblF(m)+' ki fee'; R.i2='Sab bachay — '+ens.length+' entries'; R.heads=usedHeads(ens); R.file='Mahina_'+safeName(mLbl(m));
     R.cols=['Bacha','School'];
     R.rows=ens.map(e=>({a:stuName(e.stuId),b:e.school||'—',fees:e.fees,total:e.total,paid:KH.ent[e.id].paid,rem:KH.ent[e.id].rem}));
     const prev={}; ens.forEach(e=>{ if(KH.ent[e.id].prevRem>0) prev[e.stuId]=KH.ent[e.id].prevRem; });
@@ -1060,9 +1060,9 @@ function buildReport(){
     const noEnt=DB.students.filter(s=>!s.left&&!ens.some(e=>e.stuId===s.id)); if(noEnt.length&&m<=curMonth()) R.notes.push('Is mahine entry nahi bani: '+noEnt.map(s=>s.name).join(', '));
   } else if(RT==='child'){
     const sid=+$('rfStu').value, y=$('rfYear').value; const s=stuById(sid);
-    if(!s){ R.sub='Koi bacha nahi'; R.cols=['Mahina','Tareekh']; R.tot=sumRows([]); return R; }
+    if(!s){ R.sub='Koi bacha nahi'; R.badge='Bacha'; R.i1='Koi bacha nahi'; R.i2=''; R.cols=['Mahina','Tareekh']; R.tot=sumRows([]); return R; }
     const ens=DB.entries.filter(e=>e.stuId===sid&&(!y||(e.month||'').startsWith(y))).sort(entrySort);
-    R.sub=s.name+(s.school?' — '+s.school:'')+' — '+(y||'Sab saal'); R.heads=usedHeads(ens); R.file=safeName(s.name)+'_'+(y||'Sab');
+    R.sub=s.name+(s.school?' — '+s.school:'')+' — '+(y||'Sab saal'); R.badge=s.name; R.i1=s.name; R.i2=(s.school||'—')+(s.cls?' · Class '+s.cls:'')+' · '+(y||'Sab saal'); R.heads=usedHeads(ens); R.file=safeName(s.name)+'_'+(y||'Sab');
     R.cols=['Mahina','Tareekh'];
     R.rows=ens.map(e=>({a:mLbl(e.month),b:fmtD(e.date),fees:e.fees,total:e.total,paid:KH.ent[e.id].paid,rem:KH.ent[e.id].rem}));
     const ps=DB.payments.filter(p=>p.stuId===sid&&(!y||p.date.startsWith(y))).sort(paySort);
@@ -1070,7 +1070,7 @@ function buildReport(){
     const S=KH.stu[sid]; R.notes.push(`Kul baqi (aaj tak, sab mahine): ${rs(S.rem)}`+(S.adv>0?` · Advance: ${rs(S.adv)}`:''));
   } else {
     const y=$('rfYear').value; const ens=DB.entries.filter(e=>(e.month||'').startsWith(y));
-    R.sub='Saal '+y+' — mahine war (sab bachay)'; R.heads=usedHeads(ens); R.file='Saal_'+y;
+    R.sub='Saal '+y+' — mahine war (sab bachay)'; R.badge='Saal '+y; R.i1='Saal '+y+' — mahine war'; R.i2='Sab bachay'; R.heads=usedHeads(ens); R.file='Saal_'+y;
     R.cols=['Mahina','Bachay'];
     const ms=[...new Set(ens.map(e=>e.month))].sort();
     R.rows=ms.map(m=>{ const es=ens.filter(e=>e.month===m); const f={}; es.forEach(e=>Object.keys(e.fees).forEach(k=>f[k]=(f[k]||0)+e.fees[k])); return {a:mLbl(m),b:String(new Set(es.map(e=>e.stuId)).size),fees:f,total:es.reduce((a,e)=>a+e.total,0),paid:es.reduce((a,e)=>a+KH.ent[e.id].paid,0),rem:es.reduce((a,e)=>a+KH.ent[e.id].rem,0)}; });
@@ -1094,12 +1094,12 @@ function makePdf(R){
   const land=cols.length>8;
   const doc=new jsPDF({orientation:land?'landscape':'portrait',unit:'pt',format:'a4'});
   const W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight();
-  const head=()=>{ doc.setFillColor(13,71,161); doc.rect(0,0,W,54,'F'); doc.setTextColor(255); doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.text(R.title,30,24); doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.text(R.sub,30,41); doc.setFontSize(8); doc.text('FGI — Ali Pur Chattha',W-30,24,{align:'right'}); doc.text('Bana: '+fmtD(todayISO()),W-30,41,{align:'right'}); doc.setTextColor(0); };
+  const head=()=>{ doc.setFillColor(13,71,161); doc.rect(0,0,W,54,'F'); doc.setTextColor(255); doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.text(R.title,30,24); doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.text(R.sub,30,42); doc.setFontSize(9); doc.text('FGI — Ali Pur Chattha',W-30,24,{align:'right'}); doc.text('Bana: '+fmtD(todayISO()),W-30,41,{align:'right'}); doc.setTextColor(0); };
   const body=R.rows.map((r,i)=>[i+1,r.a,r.b,...R.heads.map(h=>r.fees[h.key]?num(r.fees[h.key]):'-'),num(r.total),num(r.paid),num(r.rem)]);
   if(!body.length) body.push([{content:'Koi entry nahi',colSpan:cols.length,styles:{halign:'center'}}]);
   const foot=[[{content:'TOTAL',colSpan:1+R.cols.length,styles:{halign:'right'}},...R.heads.map(h=>num(R.tot.fees[h.key]||0)),num(R.tot.total),num(R.tot.paid),num(R.tot.rem)]];
   const nRight=R.heads.length+3; const colStyles={0:{halign:'center',cellWidth:24}}; for(let i=0;i<nRight;i++) colStyles[1+R.cols.length+i]={halign:'right'};
-  doc.autoTable({head:[cols],body,foot,startY:66,margin:{top:66,left:24,right:24,bottom:36},theme:'grid',styles:{fontSize:land?8:9,cellPadding:4,lineColor:[187,222,251],lineWidth:0.5},headStyles:{fillColor:[21,101,192],textColor:255,halign:'center'},footStyles:{fillColor:[227,242,253],textColor:[13,71,161],fontStyle:'bold'},alternateRowStyles:{fillColor:[248,251,255]},columnStyles:colStyles,showFoot:'lastPage',
+  doc.autoTable({head:[cols],body,foot,startY:66,margin:{top:66,left:24,right:24,bottom:36},theme:'grid',styles:{fontSize:land?9.5:10.5,cellPadding:4.5,lineColor:[187,222,251],lineWidth:0.5},headStyles:{fillColor:[21,101,192],textColor:255,halign:'center'},footStyles:{fillColor:[227,242,253],textColor:[13,71,161],fontStyle:'bold'},alternateRowStyles:{fillColor:[248,251,255]},columnStyles:colStyles,showFoot:'lastPage',
     didParseCell:d=>{ if(d.section==='foot'&&d.column.index>R.cols.length) d.cell.styles.halign='right'; if(d.section==='body'&&d.column.index===cols.length-1&&d.cell.raw!=='0'&&typeof d.cell.raw==='string') d.cell.styles.textColor=[198,40,40]; if(d.section==='body'&&d.column.index===cols.length-2) d.cell.styles.textColor=[46,125,50]; },
     didDrawPage:()=>head()});
   let y=doc.lastAutoTable.finalY+14;
@@ -1107,27 +1107,39 @@ function makePdf(R){
     if(y>H-90){ doc.addPage(); y=66; }
     doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(13,71,161); doc.text(R.extra.title,24,y+4); doc.setTextColor(0);
     const eb=R.extra.rows.length?R.extra.rows:[[{content:'Koi payment nahi',colSpan:6,styles:{halign:'center'}}]];
-    doc.autoTable({head:[R.extra.cols],body:eb,foot:[[{content:'Kul di gayi',colSpan:2,styles:{halign:'right'}},num(R.extra.total),'','','']],startY:y+10,margin:{top:66,left:24,right:24,bottom:36},theme:'grid',styles:{fontSize:9,cellPadding:4,lineColor:[187,222,251],lineWidth:0.5},headStyles:{fillColor:[46,125,50],textColor:255},footStyles:{fillColor:[232,245,233],textColor:[46,125,50],fontStyle:'bold'},columnStyles:{0:{halign:'center',cellWidth:24},2:{halign:'right'}},showFoot:'lastPage',didDrawPage:()=>head()});
+    doc.autoTable({head:[R.extra.cols],body:eb,foot:[[{content:'Kul di gayi',colSpan:2,styles:{halign:'right'}},num(R.extra.total),'','','']],startY:y+10,margin:{top:66,left:24,right:24,bottom:36},theme:'grid',styles:{fontSize:10.5,cellPadding:4.5,lineColor:[187,222,251],lineWidth:0.5},headStyles:{fillColor:[46,125,50],textColor:255},footStyles:{fillColor:[232,245,233],textColor:[46,125,50],fontStyle:'bold'},columnStyles:{0:{halign:'center',cellWidth:24},2:{halign:'right'}},showFoot:'lastPage',didDrawPage:()=>head()});
     y=doc.lastAutoTable.finalY+14;
   }
-  doc.setFont('helvetica','normal'); doc.setFontSize(9);
-  R.notes.forEach(n=>{ const lines=doc.splitTextToSize(n,W-48); if(y+lines.length*12>H-40){ doc.addPage(); head(); y=66; } doc.text(lines,24,y+8); y+=lines.length*12+4; });
-  const n=doc.getNumberOfPages(); for(let i=1;i<=n;i++){ doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120); doc.text(`Page ${i} / ${n}`,W/2,H-16,{align:'center'}); doc.text('Children Fee Manager v'+APP_VER,24,H-16); }
+  doc.setFont('helvetica','normal'); doc.setFontSize(10.5);
+  R.notes.forEach(n=>{ const lines=doc.splitTextToSize(n,W-48); if(y+lines.length*14>H-40){ doc.addPage(); head(); y=66; } doc.text(lines,24,y+8); y+=lines.length*14+4; });
+  const n=doc.getNumberOfPages(); for(let i=1;i<=n;i++){ doc.setPage(i); doc.setFontSize(9); doc.setTextColor(120); doc.text(`Page ${i} / ${n}`,W/2,H-16,{align:'center'}); doc.text('Children Fee Manager v'+APP_VER,24,H-16); }
   return doc;
 }
-let PV={blob:null,name:'',doc:null,scale:1,base:'',pdf:null};
+let PV={mode:'pdf',blob:null,name:'',scale:1,base:'',pdf:null,imgs:[]};
+function pvButtons(){
+  $('pv').querySelector('.pvf').innerHTML=PV.mode==='img'
+    ?`<button class="btn btn-p" onclick="pvDownload()">⬇ Save Image</button><button class="btn btn-g" onclick="pvShare()">📤 Share</button>`
+    :`<button class="btn btn-p" onclick="pvDownload()">⬇ PDF</button><button class="btn btn-g" onclick="pvShare()">📤 Share</button><button class="btn btn-a" onclick="pvImage()">🖼 HD Image</button>`;
+}
+function clearPvImgs(){ (PV.imgs||[]).forEach(f=>{ try{ URL.revokeObjectURL(f.url); }catch(e){} }); }
 async function reportPdf(){
   try{
     const R=buildReport(); const doc=makePdf(R);
     const base='Fee_FGI_Report_'+R.file+'_'+fmtD(todayISO());
-    PV={blob:doc.output('blob'),name:base+'.pdf',base,scale:1,pdf:null};
-    $('pvTitle').textContent=PV.name; $('pv').classList.add('open');
+    clearPvImgs(); PV={mode:'pdf',blob:doc.output('blob'),name:base+'.pdf',base,scale:1,pdf:null,imgs:[]};
+    $('pvTitle').textContent=PV.name; pvButtons(); $('pv').classList.add('open');
     await renderPv();
   }catch(e){ console.error(e); toast('❌ PDF error: '+e.message); }
 }
 async function loadPvPdf(){ if(PV.pdf) return PV.pdf; pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js'; PV.pdf=await pdfjsLib.getDocument({data:new Uint8Array(await PV.blob.arrayBuffer())}).promise; return PV.pdf; }
 async function renderPv(){
-  const body=$('pvBody'); body.innerHTML='<div style="color:#fff;text-align:center;padding:20px">⏳ Preview ban raha hai...</div>';
+  const body=$('pvBody');
+  if(PV.mode==='img'){
+    const w=Math.round((body.clientWidth-20)*PV.scale);
+    body.innerHTML=PV.imgs.map(f=>`<img src="${f.url}" alt="${esc(f.name)}" style="display:block;width:${w}px;max-width:none;margin:0 auto 10px;box-shadow:0 2px 10px rgba(0,0,0,.4)">`).join('');
+    return;
+  }
+  body.innerHTML='<div style="color:#fff;text-align:center;padding:20px">⏳ Preview ban raha hai...</div>';
   const pdf=await loadPvPdf(); body.innerHTML='';
   const dpr=Math.min(window.devicePixelRatio||1,2);
   for(let i=1;i<=pdf.numPages;i++){
@@ -1139,24 +1151,170 @@ async function renderPv(){
 }
 function pvZoom(d){ PV.scale=Math.min(3,Math.max(0.6,PV.scale+d*0.4)); renderPv(); }
 function closePv(){ $('pv').classList.remove('open'); $('pvBody').innerHTML=''; }
-function pvDownload(){ if(PV.blob) dlBlob(PV.blob,PV.name); }
-async function pvShare(){ if(!PV.blob) return; const f=new File([PV.blob],PV.name,{type:'application/pdf'}); if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:PV.name}); return; }catch(e){ if(e&&e.name==='AbortError') return; } } dlBlob(PV.blob,PV.name); }
-// HD Image = PDF ke pages -> PNG (1440px chaurai)
-async function pdfToPngs(){
-  const pdf=await loadPvPdf(); const out=[];
-  for(let i=1;i<=pdf.numPages;i++){
-    const page=await pdf.getPage(i); const v1=page.getViewport({scale:1}); const vp=page.getViewport({scale:1440/v1.width});
-    const c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height; const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
-    await page.render({canvasContext:ctx,viewport:vp}).promise;
-    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
-    out.push({blob,name:PV.base+(pdf.numPages>1?'_p'+i:'')+'.png'});
+async function pvDownload(){
+  if(PV.mode==='img'){ for(const f of PV.imgs){ dlBlob(f.blob,f.name); await new Promise(r=>setTimeout(r,400)); } return; }
+  if(PV.blob) dlBlob(PV.blob,PV.name);
+}
+async function pvShare(){
+  const list=PV.mode==='img'?PV.imgs:(PV.blob?[{blob:PV.blob,name:PV.name}]:[]); if(!list.length) return;
+  const files=list.map(f=>new File([f.blob],f.name,{type:f.blob.type||'application/octet-stream'}));
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files})){ try{ await navigator.share({files,title:list[0].name}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
+  pvDownload();
+}
+
+// ============================================================
+//  HD IMAGE (v3.1) — mobile design, Invoice jaisa: 720px design x2 = 1440px PNG
+//  Pehle PREVIEW, phir Save / Share. Lambi list -> kai pages.
+// ============================================================
+const IM={W:720,S:2,M:24,HEAD:196,FOOT:56,PILL:44,MAXC:1150,GAP:14};
+const fnt=(w,s)=>`${w} ${s}px Poppins, sans-serif`;
+function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function fitTxt(c,s,maxW){ s=String(s||''); if(c.measureText(s).width<=maxW) return s; while(s.length>1&&c.measureText(s+'…').width>maxW) s=s.slice(0,-1); return s+'…'; }
+function wrapTxt(c,parts,maxW,sep){ const lines=[]; let cur=''; parts.forEach(p=>{ const t=cur?cur+sep+p:p; if(c.measureText(t).width<=maxW||!cur) cur=t; else { lines.push(cur); cur=p; } }); if(cur) lines.push(cur); return lines; }
+function pill(c,xRight,y,h,text,bg,fg,size,alignLeftX){ c.font=fnt(700,size); const w=c.measureText(text).width+h*0.8; const x=alignLeftX!=null?alignLeftX:xRight-w; c.fillStyle=bg; rr(c,x,y,w,h,h/2); c.fill(); c.fillStyle=fg; c.textBaseline='middle'; c.textAlign='left'; c.fillText(text,x+h*0.4,y+h/2+1); c.textBaseline='alphabetic'; return w; }
+function imgBadge(R){ return R.badge||'Report'; }
+
+function imgBlocks(R){
+  const cv=document.createElement('canvas').getContext('2d');
+  const W=IM.W, M=IM.M, CW=W-2*M; const B=[];
+  // Info card (invoice ke customer card jaisa)
+  B.push({h:92,draw:(c,y)=>{ c.fillStyle='#fff'; rr(c,M,y,CW,92,18); c.fill(); c.strokeStyle='#BBDEFB'; c.lineWidth=2; c.stroke();
+    c.fillStyle='#0D47A1'; c.font=fnt(800,28); c.textAlign='left'; c.fillText(fitTxt(c,R.i1,CW-40),M+22,y+42);
+    c.fillStyle='#546E7A'; c.font=fnt(500,19); c.fillText(fitTxt(c,R.i2,CW-40),M+22,y+74); }});
+  if(!R.rows.length) B.push({h:90,draw:(c,y)=>{ c.fillStyle='#fff'; rr(c,M,y,CW,90,18); c.fill(); c.fillStyle='#546E7A'; c.font=fnt(600,22); c.textAlign='center'; c.fillText('Is report mein koi entry nahi',W/2,y+54); c.textAlign='left'; }});
+  // Har bache / mahine ka card
+  R.rows.forEach((r,i)=>{
+    cv.font=fnt(500,20);
+    const parts=R.heads.filter(h=>r.fees[h.key]).map(h=>h.name+' '+num(r.fees[h.key]));
+    const lines=parts.length?wrapTxt(cv,parts,CW-44,'  ·  '):[];
+    const h=28+34+30+(lines.length?10+lines.length*30:0)+16+42+20;
+    const st=r.rem<=0?{t:'Di gayi',bg:'#E8F5E9',fg:'#2E7D32',bar:'#43A047'}:r.paid>0?{t:'Adhi di',bg:'#FFF8E1',fg:'#E65100',bar:'#FFA000'}:{t:'Baqi',bg:'#FFEBEE',fg:'#C62828',bar:'#E53935'};
+    B.push({h,draw:(c,y)=>{
+      c.fillStyle='#fff'; rr(c,M,y,CW,h,18); c.fill(); c.strokeStyle='#BBDEFB'; c.lineWidth=2; c.stroke();
+      c.save(); rr(c,M,y,CW,h,18); c.clip(); c.fillStyle=st.bar; c.fillRect(M,y,8,h); c.restore();
+      c.font=fnt(800,30); const tot='Rs '+num(r.total); const tw=c.measureText(tot).width;
+      c.fillStyle='#FF6F00'; c.textAlign='right'; c.fillText(tot,W-M-22,y+28+28); c.textAlign='left';
+      c.fillStyle='#0D47A1'; c.font=fnt(700,27); c.fillText(fitTxt(c,(i+1)+'. '+r.a,CW-tw-70),M+26,y+28+26);
+      c.fillStyle='#546E7A'; c.font=fnt(500,19); c.fillText(fitTxt(c,r.b,CW-200),M+26,y+28+34+22);
+      pill(c,W-M-22,y+28+40,34,st.t,st.bg,st.fg,18);
+      let yy=y+28+34+30;
+      if(lines.length){ yy+=10; c.fillStyle='#263238'; c.font=fnt(500,20); lines.forEach(l=>{ yy+=30; c.fillText(l,M+26,yy-6); }); }
+      yy+=16;
+      const w1=pill(c,0,yy,42,'Di gayi  '+num(r.paid),'#E8F5E9','#2E7D32',20,M+26);
+      pill(c,0,yy,42,'Baqi  '+num(r.rem),'#FFEBEE','#C62828',20,M+26+w1+12);
+    }});
+  });
+  // Total box — qism war + Kul Fee / Di gayi / Baqi (invoice ke Grand Total jaisa)
+  if(R.rows.length){
+    const hs=R.heads; const h=24+34+hs.length*40+18+3*76;
+    B.push({h,draw:(c,y)=>{
+      c.fillStyle='#E3F2FD'; rr(c,M,y,CW,h,18); c.fill(); c.strokeStyle='#1565C0'; c.lineWidth=2; c.stroke();
+      c.fillStyle='#0D2A4A'; c.font=fnt(800,22); c.textAlign='left'; c.fillText('TOTAL — QISM WAR',M+22,y+24+24);
+      let yy=y+24+34;
+      hs.forEach(hh=>{ c.fillStyle='#37474F'; c.font=fnt(500,21); c.textAlign='left'; c.fillText(hh.name,M+22,yy+28); c.fillStyle='#0D47A1'; c.font=fnt(700,22); c.textAlign='right'; c.fillText('Rs '+num(R.tot.fees[hh.key]||0),W-M-22,yy+28);
+        c.strokeStyle='rgba(13,71,161,.25)'; c.setLineDash([5,5]); c.lineWidth=1.5; c.beginPath(); c.moveTo(M+22,yy+40); c.lineTo(W-M-22,yy+40); c.stroke(); c.setLineDash([]); yy+=40; });
+      yy+=18;
+      const band=(label,val,bg1,bg2,valBg,valFg,txt)=>{ const g=c.createLinearGradient(M+12,0,W-M-12,0); g.addColorStop(0,bg1); g.addColorStop(1,bg2); c.fillStyle=g; rr(c,M+12,yy,CW-24,64,14); c.fill();
+        c.fillStyle=txt; c.font=fnt(800,24); c.textAlign='left'; c.fillText(label,M+32,yy+42);
+        c.font=fnt(800,26); const vw=c.measureText(val).width+32; if(valBg){ c.fillStyle=valBg; rr(c,W-M-24-vw,yy+9,vw,46,10); c.fill(); }
+        c.fillStyle=valFg; c.textAlign='right'; c.fillText(val,W-M-40,yy+42); c.textAlign='left'; yy+=76; };
+      band('KUL FEE','Rs '+num(R.tot.total),'#0D2A4A','#123B66','#FFC107','#0D2A4A','#FFC107');
+      band('DI GAYI','Rs '+num(R.tot.paid),'#2E7D32','#43A047',null,'#fff','#fff');
+      if(R.tot.rem>0) band('BAQI','Rs '+num(R.tot.rem),'#7F1D1D','#B71C1C',null,'#FFCDD2','#fff');
+      else band('BAQI — SAB CLEAR','Rs 0','#1B5E20','#2E7D32',null,'#fff','#fff');
+    }});
+  }
+  // Payment history (Bacha report)
+  if(R.extra){
+    B.push({h:58,kwn:true,draw:(c,y)=>{ c.fillStyle='#0D2A4A'; c.font=fnt(800,24); c.textAlign='left'; c.fillText('PAYMENT HISTORY',M+6,y+38); c.strokeStyle='#FFC107'; c.lineWidth=3; c.beginPath(); c.moveTo(M+6,y+50); c.lineTo(M+230,y+50); c.stroke(); }});
+    if(!R.extra.rows.length) B.push({h:70,draw:(c,y)=>{ c.fillStyle='#fff'; rr(c,M,y,CW,70,14); c.fill(); c.fillStyle='#546E7A'; c.font=fnt(500,20); c.fillText('Koi payment nahi',M+22,y+44); }});
+    R.extra.rows.forEach(p=>{
+      B.push({h:78,draw:(c,y)=>{
+        c.fillStyle='#fff'; rr(c,M,y,CW,78,14); c.fill(); c.strokeStyle='#C8E6C9'; c.lineWidth=2; c.stroke();
+        c.fillStyle='#2E7D32'; c.font=fnt(800,26); c.textAlign='right'; const amt='Rs '+p[2]; c.fillText(amt,W-M-22,y+48); const aw=c.measureText(amt).width;
+        c.textAlign='left'; c.fillStyle='#263238'; c.font=fnt(700,21); c.fillText((p[3]==='Online'?'Online':'Cash')+'  |  '+p[1],M+22,y+34);
+        c.fillStyle='#546E7A'; c.font=fnt(500,18); c.fillText(fitTxt(c,(p[4]==='Purana baqi pehle'?'Purane baqi par':p[4]+' ki fee')+(p[5]?'  ·  '+p[5]:''),CW-aw-70),M+22,y+62);
+      }});
+    });
+    if(R.extra.rows.length) B.push({h:64,draw:(c,y)=>{ const g=c.createLinearGradient(M,0,W-M,0); g.addColorStop(0,'#2E7D32'); g.addColorStop(1,'#43A047'); c.fillStyle=g; rr(c,M,y,CW,64,14); c.fill(); c.fillStyle='#fff'; c.font=fnt(800,24); c.textAlign='left'; c.fillText('KUL DI GAYI',M+22,y+42); c.textAlign='right'; c.fillText('Rs '+num(R.extra.total),W-M-22,y+42); c.textAlign='left'; }});
+  }
+  // Notes (pichla baqi / entry nahi bani / kul baqi)
+  R.notes.forEach(n=>{
+    cv.font=fnt(600,20); const lines=wrapTxt(cv,n.split(' '),CW-44,' '); const h=28+lines.length*30;
+    const red=/baqi/i.test(n)&&!/: Rs 0$/.test(n);
+    B.push({h,draw:(c,y)=>{ c.fillStyle=red?'#FFEBEE':'#FFF8E1'; rr(c,M,y,CW,h,14); c.fill(); c.strokeStyle=red?'#EF9A9A':'#FFE082'; c.lineWidth=2; c.stroke();
+      c.fillStyle=red?'#B71C1C':'#8D5300'; c.font=fnt(600,20); c.textAlign='left'; lines.forEach((l,i)=>c.fillText(l,M+22,y+14+30*(i+1)-8)); }});
+  });
+  return B;
+}
+function imgHeader(c,R){
+  const W=IM.W;
+  let g=c.createLinearGradient(0,0,W,120); g.addColorStop(0,'#0B2E59'); g.addColorStop(1,'#0D47A1'); c.fillStyle=g; c.fillRect(0,0,W,120);
+  // gol nishan (backpack ki jagah "FEE")
+  c.fillStyle='#FFC107'; c.beginPath(); c.arc(68,60,40,0,Math.PI*2); c.fill(); c.fillStyle='#0B2E59'; c.beginPath(); c.arc(68,60,30,0,Math.PI*2); c.fill();
+  c.fillStyle='#FFC107'; c.font=fnt(800,20); c.textAlign='center'; c.fillText('FEE',68,67);
+  c.fillStyle='rgba(255,255,255,.35)'; c.fillRect(124,22,3,76);
+  c.textAlign='left'; c.fillStyle='#FFC107'; c.font=fnt(800,40); c.fillText('Children Fee',144,60);
+  // location pin
+  c.fillStyle='#E53935'; c.beginPath(); c.arc(154,86,8,Math.PI,0); c.lineTo(154,100); c.closePath(); c.fill(); c.fillStyle='#fff'; c.beginPath(); c.arc(154,86,3,0,Math.PI*2); c.fill();
+  c.fillStyle='#fff'; c.font=fnt(600,22); c.fillText('Ali Pur Chattha',170,95);
+  g=c.createLinearGradient(0,0,W,0); g.addColorStop(0,'rgba(255,193,7,0)'); g.addColorStop(.3,'#FFC107'); g.addColorStop(1,'#FFC107'); c.fillStyle=g; c.fillRect(0,120,W,4);
+  g=c.createLinearGradient(0,124,W,196); g.addColorStop(0,'#0D3F75'); g.addColorStop(1,'#11548F'); c.fillStyle=g; c.fillRect(0,124,W,72);
+  // badge (report ka naam) — invoice ke FGI# jaisa
+  c.font=fnt(800,28); const bt=fitTxt(c,imgBadge(R),400); const bw=c.measureText(bt).width+40;
+  g=c.createLinearGradient(0,134,0,186); g.addColorStop(0,'#FFD54F'); g.addColorStop(1,'#FFB300'); c.fillStyle=g; rr(c,IM.M,134,bw,52,12); c.fill();
+  c.fillStyle='#0D2A4A'; c.fillText(bt,IM.M+20,170);
+  // tareekh
+  const dt=fmtD(todayISO()); c.font=fnt(700,26); const dw=c.measureText(dt).width; const dx=W-IM.M-dw;
+  c.fillStyle='#fff'; c.textAlign='left'; c.fillText(dt,dx,170);
+  c.fillStyle='#E53935'; rr(c,dx-46,146,32,30,5); c.fill(); c.fillStyle='#fff'; c.fillRect(dx-42,156,24,16); c.fillStyle='#E53935'; c.fillRect(dx-38,160,4,4); c.fillRect(dx-31,160,4,4); c.fillRect(dx-24,160,4,4);
+}
+function imgFooter(c,R,H,p,n){
+  const W=IM.W;
+  // Page x of n
+  const t=`Page ${p} of ${n}`; c.font=fnt(700,20); const tw=c.measureText(t).width+40; const y=H-IM.FOOT-16-IM.PILL;
+  c.fillStyle='#fff'; rr(c,W-IM.M-tw,y,tw,IM.PILL,12); c.fill(); c.strokeStyle='#90CAF9'; c.lineWidth=2; c.stroke();
+  c.fillStyle='#0D47A1'; c.textAlign='center'; c.fillText(t,W-IM.M-tw/2,y+29);
+  c.fillStyle='#FFC107'; c.fillRect(0,H-IM.FOOT-4,W,4);
+  c.fillStyle='#0B2E59'; c.fillRect(0,H-IM.FOOT,W,IM.FOOT);
+  c.fillStyle='#FFC107'; c.font=fnt(700,19); c.fillText(fitTxt(c,`Children Fee  |  ${imgBadge(R)}  |  ${fmtD(todayISO())}`,W-40),W/2,H-20); c.textAlign='left';
+}
+async function makeReportImages(R,base){
+  try{ await Promise.all([400,500,600,700,800].map(w=>document.fonts.load(fnt(w,20)))); }catch(e){}
+  const B=imgBlocks(R);
+  const pages=[[]]; let used=0;
+  B.forEach((b,i)=>{
+    const need=b.h+(b.kwn&&B[i+1]?IM.GAP+B[i+1].h:0);
+    const small=b.h<=160&&i>=B.length-2&&used+need<=IM.MAXC+240;   // chhota note akela page na bane
+    if(used+need>IM.MAXC&&!small&&pages[pages.length-1].length>1){ pages.push([]); used=0; }
+    pages[pages.length-1].push(b); used+=b.h+IM.GAP;
+  });
+  const out=[];
+  for(let p=0;p<pages.length;p++){
+    const content=pages[p].reduce((a,b)=>a+b.h+IM.GAP,0);
+    const H=IM.HEAD+20+content+16+IM.PILL+16+IM.FOOT;
+    const cnv=document.createElement('canvas'); cnv.width=IM.W*IM.S; cnv.height=H*IM.S;
+    const c=cnv.getContext('2d'); c.scale(IM.S,IM.S);
+    c.fillStyle='#EEF4FB'; c.fillRect(0,0,IM.W,H);
+    imgHeader(c,R);
+    let y=IM.HEAD+20; pages[p].forEach(b=>{ c.save(); b.draw(c,y); c.restore(); y+=b.h+IM.GAP; });
+    imgFooter(c,R,H,p+1,pages.length);
+    const blob=await new Promise(r=>cnv.toBlob(r,'image/png'));
+    const name=base+(pages.length>1?'_p'+(p+1):'')+'.png';
+    out.push({blob,name,url:URL.createObjectURL(blob)});
   }
   return out;
 }
-async function pvImage(){ try{ toast('⏳ HD Image ban rahi hai...',4000); const files=await pdfToPngs(); openFP('🖼 HD Image Save?',files.map(f=>f.name).join(', '),files); }catch(e){ console.error(e); toast('❌ Image error: '+e.message); } }
-async function reportImage(){
-  try{ const R=buildReport(); const doc=makePdf(R); const base='Fee_FGI_Report_'+R.file+'_'+fmtD(todayISO()); PV={blob:doc.output('blob'),name:base+'.pdf',base,scale:1,pdf:null}; await pvImage(); }catch(e){ console.error(e); toast('❌ '+e.message); }
+async function openImagePreview(R){
+  toast('⏳ HD Image ban rahi hai...',3000);
+  const base='Fee_FGI_Report_'+R.file+'_'+fmtD(todayISO());
+  const imgs=await makeReportImages(R,base);
+  clearPvImgs(); PV={mode:'img',blob:null,name:'',base,scale:1,pdf:null,imgs};
+  $('pvTitle').textContent='🖼 '+(imgs.length>1?imgs.length+' pages — ':'')+imgs[0].name; pvButtons(); $('pv').classList.add('open'); $('pvBody').scrollTop=0;
+  await renderPv();
 }
+async function pvImage(){ try{ await openImagePreview(buildReport()); }catch(e){ console.error(e); toast('❌ Image error: '+e.message); } }
+async function reportImage(){ try{ await openImagePreview(buildReport()); }catch(e){ console.error(e); toast('❌ '+e.message); } }
 
 // ============================================================
 //  SETTINGS

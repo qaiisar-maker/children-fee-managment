@@ -1,0 +1,40 @@
+CHILDREN FEE MANAGER v3.1 — TEST REPORT
+=======================================
+Tareekh: 12-12-2026      Malik: Qaisar — FGI, Ali Pur Chattha
+Version: v3.1            Service Worker CACHE: 'children-fee-v3.1'  (pehle 'children-fee-v3.0')
+
+IS UPDATE MEIN SIRF YEH BADLA
+1) HD IMAGE — naya mobile design (Invoice ki image jaisa)
+   - PDF se nahi banti: apna design 720px x2 = 1440px chaura PNG, khara (portrait) page.
+   - Header: gol "FEE" nishan, "Children Fee", Ali Pur Chattha (phone number NAHI).
+     Neeche peela badge (Dec 2026 / bache ka naam / Saal 2026) + aaj ki tareekh.
+   - Har bache (ya mahine) ka card: naam, school, fee qismein, Total (naranji),
+     status (Di gayi / Adhi di / Baqi), "Di gayi" aur "Baqi" pills; card ke kinare rang
+     ki patti: hari = di gayi, naranji = adhi, laal = baqi.
+   - TOTAL qism war + KUL FEE (peela) / DI GAYI (hara) / BAQI (laal) bands.
+     Baqi 0 ho to "BAQI — SAB CLEAR" hara.
+   - Bacha report: "PAYMENT HISTORY" (Cash/Online | tareekh | kis mahine | raqam) + KUL DI GAYI.
+   - Lambi list: page khud toot ta hai, har page "Page 1 of 2" + footer bar
+     (Children Fee | report | tareekh). Chhota note akela page nahi banata.
+   - File naam: Fee_FGI_Report_<report>_dd-mm-yyyy.png  (kai pages: _p1, _p2 ...)
+   - Koi nayi library nahi — canvas par Poppins (local) se banti hai, 100% offline.
+2) PEHLE PREVIEW: HD Image dabane par pehle preview (zoom − / +), phir
+   "⬇ Save Image" ya "📤 Share" (sab pages ek saath). PDF preview ke andar wala
+   "HD Image" button bhi ab yahi naya design kholta hai.
+3) PDF — design wahi; print ke liye font thora bara:
+   landscape 8 -> 9.5pt, portrait 9 -> 10.5pt, payments table 9 -> 10.5pt,
+   header/note/page no bhi thore bare. A4 par render karke check kiya — saaf parha jata hai.
+
+TEST (Playwright, 400x860, Asia/Karachi)
+  - Purani 69 tests dobara: sab PASS. Naya test "HD Image pehle preview": PASS.
+    TOTAL 70 / 70, koi JS error nahi.
+  - Aap ke screenshot jaisa data (Fajr Qaisar, HashirAli, M.Hadi, M.Harish, M.Shafay,
+    Azan/Areeha entry nahi) se images banayi:
+      Mahina Dec 2026 -> 2 pages | Mahina Jan 2027 (7 bachay) -> 2 pages
+      M.Harish (sab saal, 5 payments) -> 2 pages | Saal 2026 -> 2 pages
+    Har image 1440px chaura. Namoone ki 2 images saath bheji hain.
+  - Total image aur PDF dono mein same (Dec: Kul 20,300).
+
+GITHUB UPLOAD (repo children-fee-managment)
+  Sirf 2 files badli: index.html, sw.js   (lib/, fonts/, icons wahi)
+  Upload ke baad phone par app band karke dobara kholein -> header "Fee Manager v3.1".
